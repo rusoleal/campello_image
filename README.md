@@ -51,6 +51,14 @@ auto texture = compressRGBA8(pixels, 512, 512, TextureFormat::bc7_rgba_unorm, op
 auto file    = encodeKtx2(pixels, 512, 512, options);   // to store or cache
 ```
 
+### Encoding (OpenEXR)
+
+`encodeExr()` writes RGBA float pixels as an OpenEXR file, unclamped (linear light, premultiplied alpha): half or full float, ZIP, PIZ or no compression. It uses the vendored tinyexr, in every build:
+
+```cpp
+auto exr = encodeExr(rgbaFloats, 1920, 1080, {/*half*/ true, ExrCompression::zip});
+```
+
 ### Lossless compression (Zstd)
 
 `zstdCompress()` / `zstdDecompress()` compress any bytes with Zstandard: raw data that isn't an image file, such as depth maps or recordings. It is the Zstd that Basis Universal bundles, available in every build:

@@ -81,4 +81,30 @@ namespace systems::leal::campello_image
      * @return The file's bytes, or empty on failure.
      */
     std::vector<uint8_t> encodeJpeg(const uint8_t* rgba, uint32_t width, uint32_t height, int quality = 90);
+
+    /// How an OpenEXR file's pixels are compressed. All three are lossless.
+    enum class ExrCompression
+    {
+        none,
+        zip,  ///< zlib in blocks of 16 rows: the usual choice for renders.
+        piz,  ///< Wavelet: smaller for grainy images (film scans), slower.
+    };
+
+    struct ExrOptions
+    {
+        bool half = true;  ///< 16-bit float channels (VFX's usual); false: 32-bit.
+        ExrCompression compression = ExrCompression::zip;
+    };
+
+    /**
+     * @brief Encodes RGBA float pixels (rows top to bottom, 4 floats per
+     * texel) as an OpenEXR file: one part, scanlines, channels R, G, B, A.
+     * Values are stored as given, without clamping (above 1.0 stays): give
+     * them as EXR expects, linear light with premultiplied alpha.
+     *
+     * Available in every build (tinyexr, which also reads EXR).
+     *
+     * @return The file's bytes, or empty on failure.
+     */
+    std::vector<uint8_t> encodeExr(const float* rgba, uint32_t width, uint32_t height, const ExrOptions& options = {});
 }
