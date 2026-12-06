@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <string>
 #include <vector>
 
 using namespace systems::leal::campello_image;
@@ -171,4 +172,53 @@ TEST(EncodeJpeg, RoundTripsAPhotoLikeImage)
     // Invalid input: empty.
     EXPECT_TRUE(encodeJpeg(nullptr, w, h).empty());
     EXPECT_TRUE(encodeJpeg(rgba.data(), 0, h).empty());
+}
+
+TEST(EncodeExr, RoundTripsFloatsAboveWhiteAndAlpha)
+{
+    const uint32_t w = 40, h = 24;
+    std::vector<float> rgba(size_t(w) * h * 4);
+    for (uint32_t y = 0; y < h; ++y) {
+        for (uint32_t x = 0; x < w; ++x) {
+            float* p = &rgba[(size_t(y) * w + x) * 4];
+            const float a = float(y) / float(h - 1);
+            p[0] = 4.0f * float(x) / float(w - 1) * a;  // a glow, 4x white, premultiplied
+            p[1] = 0.25f * a;
+            p[2] = (x == 3 && y == 5) ? 1000.0f : 0.001f * float(x) * a;
+            p[3] = a;
+        }
+    }
+    for (const bool half : {true, false}) {
+        for (const auto compression : {ExrCompression::none, ExrCompression::zip, ExrCompression::piz}) {
+            SCOPED_TRACE(std::string(half ? "half " : "float ") + std::to_string(int(compression)));
+            const std::vector<uint8_t> exr = encodeExr(rgba.data(), w, h, {half, compression});
+            ASSERT_GT(exr.size(), 8u);
+            EXPECT_EQ(exr[0], 0x76);  // EXR magic 20000630
+            EXPECT_EQ(exr[1], 0x2f);
+            EXPECT_EQ(exr[2], 0x31);
+            EXPECT_EQ(exr[3], 0x01);
+            auto decoded = Image::fromMemory(exr.data(), exr.size());
+            ASSERT_NE(decoded, nullptr);
+            ASSERT_EQ(decoded->getWidth(), w);
+            ASSERT_EQ(decoded->getHeight(), h);
+            const auto* out = static_cast<const float*>(decoded->getData());
+            for (size_t i = 0; i < rgba.size(); ++i) {
+                // Half floats keep 11 bits of precision.
+                const float tolerance = half ? std::abs(rgba[i]) / 1024.0f + 1e-6f : 0.0f;
+                ASSERT_NEAR(out[i], rgba[i], tolerance) << "value " << i;
+            }
+        }
+    }
+    const auto zip = encodeExr(rgba.data(), w, h, {true, ExrCompression::zip});
+    const auto none = encodeExr(rgba.data(), w, h, {true, ExrCompression::none});
+    EXPECT_LT(zip.size(), none.size());
+    EXPECT_LT(none.size(), encodeExr(rgba.data(), w, h, {false, ExrCompression::none}).size());
+}
+
+TEST(EncodeExr, RefusesNoPixels)
+{
+    const float one[4] = {1, 1, 1, 1};
+    EXPECT_TRUE(encodeExr(nullptr, 1, 1).empty());
+    EXPECT_TRUE(encodeExr(one, 0, 1).empty());
+    EXPECT_TRUE(encodeExr(one, 1, 0).empty());
 }

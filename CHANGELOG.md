@@ -4,6 +4,12 @@ All notable changes to campello_image are documented here.
 
 ## [Unreleased]
 
+### Added
+- **`encodeExr()`** (`texture_encoder.hpp`): RGBA float pixels to an OpenEXR file (one part, scanlines, channels R, G, B, A), for renders that VFX and compositing take. `ExrOptions` picks 16-bit (half, the default) or 32-bit float channels and lossless compression: ZIP (default), PIZ or none. Values are stored as given, unclamped: linear light with premultiplied alpha, as EXR expects. It uses the vendored tinyexr that already reads EXR, so it is in every build with no new dependency. Tests `EncodeExr.*`: every compression and depth decodes back with `Image::fromMemory` (exact for 32-bit, within half precision for 16-bit, values up to 1000 and alpha kept); macOS ImageIO opens the files too.
+
+### Fixed
+- **THIRD_PARTY_LICENSES lists tinyexr**, with the OpenEXR (Industrial Light & Magic) notice it carries and its embedded miniz. It has been vendored for reading EXR but was missing from the list.
+
 ## [0.11.1] - 2026-11-25
 
 ### Fixed
