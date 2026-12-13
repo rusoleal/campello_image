@@ -4,6 +4,12 @@ All notable changes to campello_image are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Installable package.** `cmake --install` writes the shared library, the headers and `lib/cmake/campello_image`, so `find_package(campello_image CONFIG)` gives `campello_image::campello_image` (also an alias in source builds). The version file matches the same minor only (0.x). Shared builds only: web builds are static and install nothing.
+
+### Changed
+- **libwebp and Basis Universal are linked privately** (their headers were never public), and libwebp is kept out of `all` and of the install (CMake 3.28+), so installing campello_image no longer installs a static libwebp next to it.
+
 ## [0.12.0] - 2026-12-06
 
 ### Added

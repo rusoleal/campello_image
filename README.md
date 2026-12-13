@@ -224,8 +224,26 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(campello_image)
 
-target_link_libraries(your_target PRIVATE campello_image)
+target_link_libraries(your_target PRIVATE campello_image::campello_image)
 ```
+
+### Installed package (find_package)
+
+```bash
+cmake -S campello_image -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix ~/campello
+```
+
+```cmake
+# configure with -DCMAKE_PREFIX_PATH=~/campello
+find_package(campello_image 0.12 CONFIG REQUIRED)
+target_link_libraries(your_target PRIVATE campello_image::campello_image)
+```
+
+The package matches the same minor version only (0.x). libwebp and Basis
+Universal are linked into the shared library, so the package needs nothing
+else. Web builds are static and install nothing.
 
 ## Thread safety
 

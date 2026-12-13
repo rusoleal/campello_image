@@ -21,6 +21,8 @@ message(STATUS "CMAKE_SYSTEM_NAME: ${CMAKE_SYSTEM_NAME}")
 
 configure_file(src/campello_image_config.h.in campello_image_config.h)
 
+include(GNUInstallDirs)
+
 # ---------------------------------------------------------------------------
 # Third-party dependencies
 # ---------------------------------------------------------------------------
@@ -78,10 +80,16 @@ set(WEBP_BUILD_VWEBP      OFF CACHE BOOL "" FORCE)
 set(WEBP_BUILD_WEBPINFO   OFF CACHE BOOL "" FORCE)
 set(WEBP_BUILD_WEBPMUX    OFF CACHE BOOL "" FORCE)
 set(WEBP_BUILD_EXTRAS     OFF CACHE BOOL "" FORCE)
+# EXCLUDE_FROM_ALL (CMake 3.28+) also keeps libwebp's own install rules out
+# of this project's install: it is linked privately into the library.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
+    set(_campello_image_libwebp_exclude EXCLUDE_FROM_ALL)
+endif()
 FetchContent_Declare(
     libwebp
     GIT_REPOSITORY https://github.com/webmproject/libwebp.git
     GIT_TAG        v1.6.0
+    ${_campello_image_libwebp_exclude}
 )
 FetchContent_MakeAvailable(libwebp)
 
@@ -149,8 +157,48 @@ if(CAMPELLO_IMAGE_ENCODER AND TARGET basisu_encoder)
         ${basis_universal_SOURCE_DIR}/zstd/zstd.c)
     set_target_properties(${PROJECT_NAME} PROPERTIES SOURCES "${_campello_image_sources}")
     target_include_directories(${PROJECT_NAME} PRIVATE ${basis_universal_SOURCE_DIR}/encoder)
-    target_link_libraries(${PROJECT_NAME} basisu_encoder)  # plain signature, as the platform files
+    target_link_libraries(${PROJECT_NAME} PRIVATE basisu_encoder)
     target_compile_definitions(${PROJECT_NAME} PRIVATE CAMPELLO_IMAGE_ENCODER=1)
+endif()
+
+# ---------------------------------------------------------------------------
+# Install & export: find_package(campello_image CONFIG) gives
+# campello_image::campello_image (the alias below names it the same way in a
+# FetchContent build). libwebp and Basis Universal are linked privately into
+# the shared library, so the package needs nothing else. A static build (the
+# web) would also have to export them: not installed there.
+# ---------------------------------------------------------------------------
+add_library(campello_image::campello_image ALIAS ${PROJECT_NAME})
+
+get_target_property(_campello_image_type ${PROJECT_NAME} TYPE)
+if(_campello_image_type STREQUAL "SHARED_LIBRARY")
+    include(CMakePackageConfigHelpers)
+    install(TARGETS ${PROJECT_NAME}
+        EXPORT campello_imageTargets
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(DIRECTORY inc/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+    install(FILES ${PROJECT_BINARY_DIR}/campello_image_config.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+    install(EXPORT campello_imageTargets
+        FILE        campello_imageTargets.cmake
+        NAMESPACE   campello_image::
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/campello_image)
+    file(WRITE ${PROJECT_BINARY_DIR}/campello_imageConfig.cmake.in
+        "@PACKAGE_INIT@\ninclude(\"\${CMAKE_CURRENT_LIST_DIR}/campello_imageTargets.cmake\")\ncheck_required_components(campello_image)\n")
+    configure_package_config_file(
+        ${PROJECT_BINARY_DIR}/campello_imageConfig.cmake.in
+        ${PROJECT_BINARY_DIR}/campello_imageConfig.cmake
+        INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/campello_image)
+    # 0.x: a minor release may break the API, so only the same minor matches.
+    write_basic_package_version_file(
+        ${PROJECT_BINARY_DIR}/campello_imageConfigVersion.cmake
+        VERSION ${PROJECT_VERSION}
+        COMPATIBILITY SameMinorVersion)
+    install(FILES
+        ${PROJECT_BINARY_DIR}/campello_imageConfig.cmake
+        ${PROJECT_BINARY_DIR}/campello_imageConfigVersion.cmake
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/campello_image)
 endif()
 
 # ---------------------------------------------------------------------------
