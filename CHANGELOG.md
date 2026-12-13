@@ -4,14 +4,18 @@ All notable changes to campello_image are documented here.
 
 ## [Unreleased]
 
-## [0.12.0] - 2026-12-13
+## [0.12.1] - 2026-12-13
 
 ### Added
-- **`encodeExr()`** (`texture_encoder.hpp`): RGBA float pixels to an OpenEXR file (one part, scanlines, channels R, G, B, A), for renders that VFX and compositing take. `ExrOptions` picks 16-bit (half, the default) or 32-bit float channels and lossless compression: ZIP (default), PIZ or none. Values are stored as given, unclamped: linear light with premultiplied alpha, as EXR expects. It uses the vendored tinyexr that already reads EXR, so it is in every build with no new dependency. Tests `EncodeExr.*`: every compression and depth decodes back with `Image::fromMemory` (exact for 32-bit, within half precision for 16-bit, values up to 1000 and alpha kept); macOS ImageIO opens the files too.
 - **Installable package.** `cmake --install` writes the shared library, the headers and `lib/cmake/campello_image`, so `find_package(campello_image CONFIG)` gives `campello_image::campello_image` (also an alias in source builds). The version file matches the same minor only (0.x). Shared builds only: web builds are static and install nothing.
 
 ### Changed
 - **libwebp and Basis Universal are linked privately** (their headers were never public), and libwebp is kept out of `all` and of the install (CMake 3.28+), so installing campello_image no longer installs a static libwebp next to it.
+
+## [0.12.0] - 2026-12-06
+
+### Added
+- **`encodeExr()`** (`texture_encoder.hpp`): RGBA float pixels to an OpenEXR file (one part, scanlines, channels R, G, B, A), for renders that VFX and compositing take. `ExrOptions` picks 16-bit (half, the default) or 32-bit float channels and lossless compression: ZIP (default), PIZ or none. Values are stored as given, unclamped: linear light with premultiplied alpha, as EXR expects. It uses the vendored tinyexr that already reads EXR, so it is in every build with no new dependency. Tests `EncodeExr.*`: every compression and depth decodes back with `Image::fromMemory` (exact for 32-bit, within half precision for 16-bit, values up to 1000 and alpha kept); macOS ImageIO opens the files too.
 
 ### Fixed
 - **THIRD_PARTY_LICENSES lists tinyexr**, with the OpenEXR (Industrial Light & Magic) notice it carries and its embedded miniz. It has been vendored for reading EXR but was missing from the list.

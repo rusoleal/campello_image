@@ -237,7 +237,7 @@ cmake --install build --prefix ~/campello
 
 ```cmake
 # configure with -DCMAKE_PREFIX_PATH=~/campello
-find_package(campello_image 0.12 CONFIG REQUIRED)
+find_package(campello_image 0.12.1 CONFIG REQUIRED)
 target_link_libraries(your_target PRIVATE campello_image::campello_image)
 ```
 
