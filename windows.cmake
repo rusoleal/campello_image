@@ -16,7 +16,8 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/inc>"
-    "${PROJECT_BINARY_DIR}"
+    "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -25,6 +26,6 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${basis_universal_SOURCE_DIR}/transcoder"
 )
 
-target_link_libraries(${PROJECT_NAME}
+target_link_libraries(${PROJECT_NAME} PRIVATE
     webpdecoder
 )
