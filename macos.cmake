@@ -1,4 +1,4 @@
-add_library(${PROJECT_NAME} SHARED
+add_library(${PROJECT_NAME} ${CAMPELLO_IMAGE_LIBRARY_TYPE}
     src/image.cpp
     src/texture_data.cpp
     src/constants/texture_format.cpp
