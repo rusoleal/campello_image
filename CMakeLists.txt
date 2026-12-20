@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project(campello_image VERSION 0.12.1)
+project(campello_image VERSION 0.13.0)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -111,6 +111,16 @@ endforeach()
 # ---------------------------------------------------------------------------
 # Platform dispatch
 # ---------------------------------------------------------------------------
+
+# Shared (a library file next to the app) or static (linked into the app).
+# Shared by default; the web build is always static. An app can link every campello library statically into its one
+# binary: then set this OFF for each of them, or each would carry its own copy.
+option(CAMPELLO_IMAGE_SHARED "Build campello_image as a shared library (OFF: static)" ON)
+if(CAMPELLO_IMAGE_SHARED)
+    set(CAMPELLO_IMAGE_LIBRARY_TYPE SHARED)
+else()
+    set(CAMPELLO_IMAGE_LIBRARY_TYPE STATIC)
+endif()
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Android")
     include(android.cmake)

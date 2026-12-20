@@ -4,7 +4,7 @@
 if(EMSCRIPTEN)
     set(_campello_image_library_type STATIC)
 else()
-    set(_campello_image_library_type SHARED)
+    set(_campello_image_library_type ${CAMPELLO_IMAGE_LIBRARY_TYPE})
 endif()
 
 add_library(${PROJECT_NAME} ${_campello_image_library_type}

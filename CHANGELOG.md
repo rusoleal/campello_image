@@ -4,6 +4,13 @@ All notable changes to campello_image are documented here.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-20
+
+An app can link campello_image statically, into its own binary.
+
+### Added
+- **`CAMPELLO_IMAGE_SHARED`** (default `ON`, as before): `OFF` builds a static library instead of a shared one on Android, macOS, iOS, Windows and Linux (the web build stays static). For an app that links every campello library into its one binary: set it `OFF` together with the others' (`CAMPELLO_WIDGETS_SHARED`, ...), or each would carry its own copy. In Pure Draw on Android, campello_widgets, campello_gpu and campello_image linked statically, with only the app's entry point exported, made the APK 7.4 MB instead of 15.1 MB.
+
 ## [0.12.1] - 2026-12-13
 
 ### Added

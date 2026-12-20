@@ -2,7 +2,7 @@
 # CMake handles sysroot and architecture differences via
 # CMAKE_SYSTEM_NAME=iOS / CMAKE_OSX_SYSROOT / CMAKE_OSX_ARCHITECTURES.
 
-add_library(${PROJECT_NAME} SHARED
+add_library(${PROJECT_NAME} ${CAMPELLO_IMAGE_LIBRARY_TYPE}
     src/image.cpp
     src/texture_data.cpp
     src/constants/texture_format.cpp
