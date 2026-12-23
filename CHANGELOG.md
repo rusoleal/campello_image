@@ -4,6 +4,10 @@ All notable changes to campello_image are documented here.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-23
+
+Raw DEFLATE, for reading zip files.
+
 ### Added
 - **`deflateDecompress()`** (`compression.hpp`): raw DEFLATE (RFC 1951, no zlib or gzip header) of a known size, as in zip entries. It uses the decoder stb_image already has for PNG: no new dependency. The size must come out exactly as given, or it returns `std::nullopt`. For Pure Draw's brush import (Procreate brushes are zip files). Not named `inflate`: tinyexr and Basis Universal's miniz `#define inflate`. Tests `DeflateDecompress.*`: fixed and dynamic Huffman blocks made with Python's zlib, stored blocks over 65535 bytes, a wrong size, bad and cut-short input, and every byte of a stream flipped (run under the address and undefined-behaviour sanitizers too).
 
