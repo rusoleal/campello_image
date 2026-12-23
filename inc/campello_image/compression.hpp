@@ -52,4 +52,21 @@ namespace systems::leal::campello_image
      */
     std::optional<std::vector<uint8_t>> zstdDecompress(const void* data, size_t size,
                                                        size_t maxSize = size_t(1) << 31);
+
+    /**
+     * @brief Decompresses raw DEFLATE data (RFC 1951) of a known size.
+     *
+     * Raw: no zlib or gzip header, as in a zip file's entries (method 8),
+     * which record their uncompressed size. Uses the decoder stb_image
+     * already has for PNG, so it needs no extra dependency.
+     *
+     * @param expectedSize The decompressed size, exactly: below INT_MAX
+     *                     bytes (`size` at most INT_MAX).
+     * @return The decompressed bytes, or std::nullopt when the data is not
+     *         valid DEFLATE, or decompresses to more or fewer bytes than
+     *         `expectedSize`.
+     *
+     * **Thread safety:** stateless; may be called concurrently.
+     */
+    std::optional<std::vector<uint8_t>> deflateDecompress(const void* data, size_t size, size_t expectedSize);
 }

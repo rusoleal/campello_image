@@ -3,6 +3,12 @@
 #include <zstd.h>
 
 #include <algorithm>
+#include <climits>
+
+// stb_image's raw DEFLATE decoder, compiled in image.cpp. Declared here, not
+// by including stb_image.h: in the unity build that file and this one are one,
+// and stb_image.h's implementation part has no include guard.
+extern "C" int stbi_zlib_decode_noheader_buffer(char* obuffer, int olen, const char* ibuffer, int ilen);
 
 namespace systems::leal::campello_image
 {
@@ -53,6 +59,23 @@ std::optional<std::vector<uint8_t>> zstdDecompress(const void* data, size_t size
     const size_t read = ZSTD_decompress(output.data(), output.size(), data, size);
     if (ZSTD_isError(read) || read != output.size())
         return std::nullopt;
+    return output;
+}
+
+std::optional<std::vector<uint8_t>> deflateDecompress(const void* data, size_t size, size_t expectedSize)
+{
+    if (!data || size == 0 || size > size_t(INT_MAX) || expectedSize >= size_t(INT_MAX))
+        return std::nullopt;
+
+    // One byte more than expected: a stream that would write past
+    // expectedSize fills it and is refused, rather than cut short.
+    std::vector<uint8_t> output(expectedSize + 1);
+    const int read = stbi_zlib_decode_noheader_buffer(reinterpret_cast<char*>(output.data()),
+                                                      int(output.size()),
+                                                      static_cast<const char*>(data), int(size));
+    if (read < 0 || size_t(read) != expectedSize)
+        return std::nullopt;
+    output.resize(expectedSize);
     return output;
 }
 
