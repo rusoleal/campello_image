@@ -4,6 +4,10 @@ All notable changes to campello_image are documented here.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
+campello_image builds for HarmonyOS.
+
 ### Added
 - **Builds for HarmonyOS** from the Linux sources, with zstd's fallback for a C library without `qsort_r()`. CI compiles the library and its tests for `arm64-v8a` and `x86_64` (OpenHarmony SDK API 20). Not yet run on a device.
 
