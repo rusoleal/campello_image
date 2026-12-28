@@ -4,6 +4,9 @@ All notable changes to campello_image are documented here.
 
 ## [Unreleased]
 
+### Added
+- **CI compiles the library and its tests for HarmonyOS** (`arm64-v8a` and `x86_64`, OpenHarmony SDK API 20). It uses the Linux sources unchanged. Not yet run on a device.
+
 ## [0.13.0] - 2026-12-20
 
 An app can link campello_image statically, into its own binary.

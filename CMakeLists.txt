@@ -131,6 +131,7 @@ elseif(${CMAKE_SYSTEM_NAME} STREQUAL "iOS")
 elseif(${CMAKE_SYSTEM_NAME} STREQUAL "Windows" OR ${CMAKE_SYSTEM_NAME} STREQUAL "WindowsStore")
     include(windows.cmake)
 else()
+    # Linux, HarmonyOS (CMAKE_SYSTEM_NAME OHOS) and the web.
     include(linux.cmake)
 endif()
 
