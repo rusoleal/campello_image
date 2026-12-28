@@ -131,6 +131,7 @@ elseif(${CMAKE_SYSTEM_NAME} STREQUAL "iOS")
 elseif(${CMAKE_SYSTEM_NAME} STREQUAL "Windows" OR ${CMAKE_SYSTEM_NAME} STREQUAL "WindowsStore")
     include(windows.cmake)
 else()
+    # Linux, HarmonyOS (CMAKE_SYSTEM_NAME OHOS) and the web.
     include(linux.cmake)
 endif()
 
@@ -169,6 +170,20 @@ if(CAMPELLO_IMAGE_ENCODER AND TARGET basisu_encoder)
     target_include_directories(${PROJECT_NAME} PRIVATE ${basis_universal_SOURCE_DIR}/encoder)
     target_link_libraries(${PROJECT_NAME} PRIVATE basisu_encoder)
     target_compile_definitions(${PROJECT_NAME} PRIVATE CAMPELLO_IMAGE_ENCODER=1)
+endif()
+
+# HarmonyOS: its C library has no qsort_r(), like the Android NDK's. zstd.c
+# (its dictionary builder, unused here) only falls back to qsort() when
+# __ANDROID__ is defined, and checks that macro for nothing else. Defined for
+# that one file, in both places that may compile it.
+if(CMAKE_SYSTEM_NAME STREQUAL "OHOS")
+    set_source_files_properties(${basis_universal_SOURCE_DIR}/zstd/zstd.c
+        TARGET_DIRECTORY ${PROJECT_NAME} PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
+    if(TARGET basisu_encoder)
+        # basis_universal names it relative to its own directory.
+        set_source_files_properties(${basis_universal_SOURCE_DIR}/zstd/zstd.c
+            TARGET_DIRECTORY basisu_encoder PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------

@@ -18,8 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            name: macOS
+          # No arm64 macOS: those machines are too scarce (jobs time out).
           - os: macos-15-intel
             name: macOS Intel (x86_64)
           - os: ubuntu-latest
@@ -51,7 +50,9 @@ jobs:
   # ---------------------------------------------------------------------------
   build-ios:
     name: Build check (iOS)
-    runs-on: macos-15
+    # An Intel machine: the arm64 ones (macos-15, macos-latest) are too scarce,
+    # jobs time out waiting for one. As in campello_renderer.
+    runs-on: macos-15-intel
 
     steps:
       - uses: actions/checkout@v6
@@ -101,3 +102,45 @@ jobs:
 
       - name: Build
         run: cmake --build build
+
+  # ---------------------------------------------------------------------------
+  # HarmonyOS build check — cross-compile with the public OpenHarmony SDK for
+  # devices (arm64-v8a) and x86_64. API 20 is HarmonyOS 6.0. Nothing is run:
+  # that needs a device or an emulator.
+  # Uses the SDK's own CMake, which knows the OHOS platform.
+  # PRE_TEST: the build can't run the test program to list its tests.
+  # ---------------------------------------------------------------------------
+  build-harmonyos:
+    name: Build check (HarmonyOS / ${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, x86_64]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up the OpenHarmony SDK (API 20)
+        id: sdk
+        uses: openharmony-rs/setup-ohos-sdk@b312caf8a43bb836aa24c08f65f97e1f09a89cad  # v1.0.1
+        with:
+          version: '6.0'
+          components: native
+
+      - name: Configure (${{ matrix.abi }})
+        env:
+          OHOS_NATIVE: ${{ steps.sdk.outputs.ohos_sdk_native }}
+        run: |
+          "$OHOS_NATIVE/build-tools/cmake/bin/cmake" -B build -G Ninja \
+            -DCMAKE_MAKE_PROGRAM="$OHOS_NATIVE/build-tools/cmake/bin/ninja" \
+            -DCMAKE_TOOLCHAIN_FILE="$OHOS_NATIVE/build/cmake/ohos.toolchain.cmake" \
+            -DOHOS_ARCH=${{ matrix.abi }} \
+            -DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE=PRE_TEST \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTS=ON
+
+      - name: Build
+        env:
+          OHOS_NATIVE: ${{ steps.sdk.outputs.ohos_sdk_native }}
+        run: '"$OHOS_NATIVE/build-tools/cmake/bin/cmake" --build build'
