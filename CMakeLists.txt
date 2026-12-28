@@ -172,6 +172,20 @@ if(CAMPELLO_IMAGE_ENCODER AND TARGET basisu_encoder)
     target_compile_definitions(${PROJECT_NAME} PRIVATE CAMPELLO_IMAGE_ENCODER=1)
 endif()
 
+# HarmonyOS: its C library has no qsort_r(), like the Android NDK's. zstd.c
+# (its dictionary builder, unused here) only falls back to qsort() when
+# __ANDROID__ is defined, and checks that macro for nothing else. Defined for
+# that one file, in both places that may compile it.
+if(CMAKE_SYSTEM_NAME STREQUAL "OHOS")
+    set_source_files_properties(${basis_universal_SOURCE_DIR}/zstd/zstd.c
+        TARGET_DIRECTORY ${PROJECT_NAME} PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
+    if(TARGET basisu_encoder)
+        # basis_universal names it relative to its own directory.
+        set_source_files_properties(${basis_universal_SOURCE_DIR}/zstd/zstd.c
+            TARGET_DIRECTORY basisu_encoder PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
+    endif()
+endif()
+
 # ---------------------------------------------------------------------------
 # Install & export: find_package(campello_image CONFIG) gives
 # campello_image::campello_image (the alias below names it the same way in a
